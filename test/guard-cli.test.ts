@@ -52,6 +52,20 @@ describe("npm run guard", () => {
     assert.match(r.out, /could not find that quote/i);
   });
 
+  it("does not take the agent's own reply for the user's words", () => {
+    const { dir, repo } = setup("export const port = 8080;\n");
+    const turn = (role: string, content: string) => JSON.stringify({ role, content, timestamp: DECISION.timestamp }) + "\n";
+    writeFileSync(
+      join(dir, "data/log.jsonl"),
+      turn("user", "I never want the dev server on 8080 again") + turn("assistant", "You should keep port 8080 closed for good"),
+    );
+    const agent = guard(dir, repo, { FAKE_ANSWER: conflict("you should keep port 8080 closed for good") });
+    assert.equal(agent.code, 0, agent.out);
+    assert.match(agent.out, /could not find that quote/i);
+    const user = guard(dir, repo, { FAKE_ANSWER: conflict("I never want the dev server on 8080 again") });
+    assert.equal(user.code, 1, user.out);
+  });
+
   it("does not call the model when nothing is staged", () => {
     const { dir, repo } = setup(null);
     const r = guard(dir, repo, {});

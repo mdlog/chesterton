@@ -19,12 +19,17 @@ export function isVerbatim(quote: string, evidence: string[]): boolean {
   return q.length >= MIN_QUOTE_CHARS && evidence.some((e) => normalise(e).includes(q));
 }
 
-/** Everything on this machine that went into memory: the chat log, the decisions and the saved files. */
+/**
+ * What the user put on record on this machine: their chat messages, the decisions and the saved files.
+ * The agent's replies are left out: its advice is not a decision, so it must never stop a commit.
+ */
 export function loadEvidence(): string[] {
   const saves = existsSync(SAVES_PATH) ? readFileSync(SAVES_PATH, "utf8").split("\n").filter(Boolean) : [];
   const files = new Set(saves.flatMap((line) => (JSON.parse(line) as { files?: string[] }).files ?? []));
   return [
-    ...readLog().map((e) => e.content),
+    ...readLog()
+      .filter((e) => e.role === "user")
+      .map((e) => e.content),
     ...readDecisions().map(formatDecision),
     ...[...files].filter((f) => existsSync(f)).map((f) => readFileSync(f, "utf8")),
   ];
