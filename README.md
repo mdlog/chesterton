@@ -6,15 +6,20 @@ ago. If you are about to undo one, it stops the commit and quotes the reason bac
 > Do not take a fence down until you know why it was put up. (After G. K. Chesterton)
 
 ```text
-$ git commit -m "Use the standard port"
+$ git commit -m "Exit with an error when a check fails"
 Chesterton: wait. You decided this before, and you gave a reason.
 
-  [2026-12-24] "the scanner bridge hard-codes 8080"
+  [2026-12-25] "when the model cannot be reached, the guard lets the commit through and says it was
+  NOT checked, because a broken check should not stop my work."
 
-  This change puts the dev server back on port 8080.
+  Changing process.exit(0) to process.exit(1) in notChecked() signals an error exit code, which
+  contradicts your decision that a broken check should not stop work and should let the commit through.
 
   Still want to change it? Record the new reason with /decide, then commit with --no-verify.
 ```
+
+This is real output from 30 December 2026, with long lines wrapped. The change was made in a copy of this repo, and the
+diff did not contain the reason: it came from memory, five days after it was said in a chat.
 
 The memory is [0GM-2.0](https://pc.0g.ai/models/0gm-2.0), which stores conversations inside the model and recalls them
 across sessions. There is no vector database and nothing to host. Built for
